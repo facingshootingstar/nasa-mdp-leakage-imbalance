@@ -10,6 +10,7 @@ from core.data import load, DATASETS
 from core.folds import get_folds
 from core.models import make, Prep, SEED
 from core.metrics import threshold_metrics, rank_metrics
+from analysis.common import P1_COLS
 
 warnings.filterwarnings("ignore")
 OUT = ROOT / "results" / "raw" / "p1.csv"
@@ -66,7 +67,8 @@ def main():
                 continue
             t0 = time.time()
             res = Parallel(n_jobs=-1)(delayed(run_fold)(ds, version, X, y, tr, te, r, f) for tr, te, r, f in folds)
-            df = pd.DataFrame([r for rr in res for r in rr])
+            # fixed column order: clean-data chunks have no mcc_unseen/gmean_unseen, so the header must not come from them
+            df = pd.DataFrame([r for rr in res for r in rr]).reindex(columns=P1_COLS)
             df.to_csv(OUT, mode="a", header=not OUT.exists(), index=False)
             print(ds, version, f"{time.time()-t0:.0f}s", flush=True)
 

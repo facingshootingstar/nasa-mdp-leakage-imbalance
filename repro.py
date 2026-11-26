@@ -44,7 +44,8 @@ def check():
     import hashlib
     for line in (ROOT / "data" / "MANIFEST.sha256").read_text().splitlines():
         h, f = line.split(maxsplit=1)
-        if hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h:
+        # hash with LF line endings, so a checkout with CRLF (Windows, core.autocrlf) gives the same value
+        if hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != h:
             raise SystemExit(f"data file changed: {f}")
     print("data manifest: all SHA-256 hashes match")
     want = dict(l.split("==") for l in (ROOT / "requirements.txt").read_text().split() if "==" in l)
